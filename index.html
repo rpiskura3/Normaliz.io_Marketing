@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Normaliz.io — Contact Intelligence API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #fafaf8;
+      --surface:   #ffffff;
+      --border:    #e8e5e0;
+      --border-2:  #d4d0ca;
+      --text-1:    #1a1814;
+      --text-2:    #4a4640;
+      --text-3:    #8a8680;
+      --accent:    #0891b2;
+      --accent-lt: #e0f2fe;
+      --accent-dk: #0e7490;
+      --red:       #dc2626;
+      --red-lt:    #fef2f2;
+      --green:     #059669;
+      --green-lt:  #ecfdf5;
+      --amber:     #d97706;
+      --amber-lt:  #fffbeb;
+      --radius:    10px;
+      --shadow:    0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      --shadow-lg: 0 4px 6px rgba(0,0,0,0.04), 0 12px 40px rgba(0,0,0,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Instrument Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Nav ─────────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(250,250,248,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-1);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { color: var(--text-2); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text-1); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 20px; border-radius: 7px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none; border: none;
+    }
+    .btn-primary { background: var(--text-1); color: #fff; }
+    .btn-primary:hover { background: #2d2a26; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .btn-outline { background: transparent; color: var(--text-1); border: 1.5px solid var(--border-2); }
+    .btn-outline:hover { border-color: var(--text-1); background: var(--text-1); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dk); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(8,145,178,0.3); }
+
+    /* ── Sections ─────────────────────────────────────────────────────────── */
+    section { padding: 100px 40px; max-width: 1100px; margin: 0 auto; }
+
+    .label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-lt);
+      padding: 4px 10px; border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text-1);
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    h3 {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .subhead {
+      font-size: 1.1rem; color: var(--text-2);
+      max-width: 540px; margin-top: 16px; line-height: 1.7;
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────────────────── */
+    #hero {
+      padding-top: 140px; padding-bottom: 80px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+      max-width: 1100px; margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 14px 5px 5px;
+      font-size: 0.8rem; color: var(--text-2); margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero-badge-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 6px var(--green);
+    }
+
+    .hero-actions { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+
+    .hero-code {
+      background: var(--text-1);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-code-header {
+      background: #2d2a26;
+      padding: 12px 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .hero-code-body { padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.8; }
+    .c-comment { color: #6b7280; }
+    .c-key   { color: #7dd3fc; }
+    .c-val   { color: #86efac; }
+    .c-op    { color: #f9a8d4; }
+    .c-num   { color: #fcd34d; }
+    .c-url   { color: #c4b5fd; }
+
+    /* ── How it works ─────────────────────────────────────────────────────── */
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 56px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .step {
+      background: var(--surface);
+      padding: 36px 32px;
+      position: relative;
+    }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 700;
+      color: var(--border); line-height: 1;
+      margin-bottom: 16px;
+    }
+    .step p { font-size: 0.9rem; color: var(--text-2); margin-top: 8px; line-height: 1.6; }
+
+    /* ── Products ─────────────────────────────────────────────────────────── */
+    .product-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 24px; margin-top: 52px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 36px;
+      box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .product-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .product-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+    .card-normalize::before { background: linear-gradient(90deg, var(--accent), #3b82f6); }
+    .card-validate::before  { background: linear-gradient(90deg, var(--red), #f97316); }
+
+    .endpoint-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .pill-normalize { background: var(--accent-lt); color: var(--accent-dk); }
+    .pill-validate  { background: var(--red-lt);    color: var(--red);      }
+
+    .product-card p { font-size: 0.9rem; color: var(--text-2); margin: 12px 0 24px; line-height: 1.7; }
+
+    .feature-list { list-style: none; }
+    .feature-list li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.875rem; color: var(--text-2);
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li::before { content: '→'; color: var(--accent); font-size: 0.8rem; flex-shrink: 0; }
+
+    .response-preview {
+      background: #f4f3f0;
+      border-radius: 8px; padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; line-height: 1.7;
+      margin-top: 24px; color: var(--text-2);
+    }
+    .rp-key { color: #0891b2; }
+    .rp-val { color: #059669; }
+    .rp-num { color: #d97706; }
+    .rp-bool-true  { color: #059669; }
+    .rp-bool-false { color: #dc2626; }
+
+    /* ── Demo ─────────────────────────────────────────────────────────────── */
+    #demo-section {
+      background: var(--text-1);
+      padding: 100px 40px;
+      max-width: 100%; margin: 0;
+    }
+    #demo-section .inner { max-width: 1100px; margin: 0 auto; }
+
+    #demo-section .label { background: rgba(255,255,255,0.08); color: #7dd3fc; }
+    #demo-section h2 { color: #fff; }
+    #demo-section .subhead { color: #94a3b8; }
+
+    .demo-nav {
+      display: flex; gap: 4px; margin-top: 48px; margin-bottom: 32px;
+    }
+    .demo-tab {
+      padding: 8px 20px; border-radius: 6px; border: none;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+      background: rgba(255,255,255,0.06);
+      color: #64748b;
+    }
+    .demo-tab.active {
+      background: rgba(255,255,255,0.12);
+      color: #e2e8f0;
+    }
+
+    .demo-panel { display: none; }
+    .demo-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .demo-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 28px;
+    }
+    .demo-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #475569; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .demo-card-title span {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    }
+
+    .field-row {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #475569; }
+    .field-value { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #94a3b8; }
+    .field-value.bad  { color: #f87171; text-decoration: line-through; }
+    .field-value.good { color: #4ade80; }
+    .field-value.warn { color: #fcd34d; }
+
+    .confidence-bar-wrap { margin-top: 6px; }
+    .confidence-bar-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .confidence-bar-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: #475569; }
+    .confidence-bar-val { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600; }
+    .bar-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 2px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+    .flag-item {
+      padding: 10px 12px; border-radius: 7px;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      margin-bottom: 8px;
+    }
+    .flag-code { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #f87171; font-weight: 600; }
+    .flag-msg  { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+    .flag-risk {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; padding: 2px 6px; border-radius: 4px;
+      background: rgba(248,113,113,0.15); color: #f87171;
+      margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* CRM table */
+    .crm-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .crm-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #475569; padding: 8px 12px; text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .crm-table td {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: #94a3b8;
+    }
+    .crm-table td.messy { color: #f87171; }
+    .crm-table td.clean { color: #4ade80; }
+    .crm-dup-badge {
+      font-size: 0.6rem; background: rgba(248,113,113,0.15);
+      color: #f87171; padding: 1px 6px; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Pricing ──────────────────────────────────────────────────────────── */
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 52px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .pricing-card {
+      background: var(--surface); padding: 36px 32px;
+      position: relative;
+    }
+    .pricing-card.featured { background: var(--text-1); }
+    .pricing-card.featured h3,
+    .pricing-card.featured .price,
+    .pricing-card.featured .price-unit,
+    .pricing-card.featured li { color: #e2e8f0 !important; }
+    .pricing-card.featured .price-desc { color: #64748b !important; }
+    .price {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem; font-weight: 700;
+      color: var(--text-1); margin: 16px 0 4px;
+    }
+    .price-unit { font-size: 0.85rem; color: var(--text-2); }
+    .price-desc { font-size: 0.82rem; color: var(--text-3); margin-bottom: 24px; }
+    .pricing-card ul { list-style: none; }
+    .pricing-card li {
+      font-size: 0.875rem; color: var(--text-2);
+      padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pricing-card li::before { content: '✓'; color: var(--green); font-size: 0.8rem; }
+    .pricing-card li:last-child { border-bottom: none; }
+
+    /* ── CTA ──────────────────────────────────────────────────────────────── */
+    #cta {
+      text-align: center; padding: 100px 40px;
+      background: linear-gradient(to bottom, var(--bg), #f0ede8);
+      border-top: 1px solid var(--border);
+    }
+    #cta h2 { margin: 0 auto; max-width: 600px; }
+    #cta .subhead { margin: 16px auto 32px; }
+    #cta .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Footer ───────────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface);
+    }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--text-2); }
+    .footer-logo span { color: var(--accent); }
+    footer p { font-size: 0.8rem; color: var(--text-3); }
+
+    /* ── Animations ───────────────────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      #hero, .product-grid, .demo-panel.active, .pricing-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      nav { padding: 0 20px; }
+      section, #demo-section { padding: 60px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="#">normaliz<span>.io</span></a>
+  <div class="nav-links">
+    <a href="#how-it-works">How it works</a>
+    <a href="#product">Product</a>
+    <a href="#demo-section">Demo</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/sandbox" class="btn btn-primary" style="padding:7px 16px;font-size:0.8rem;">Open Sandbox →</a>
+  </div>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────────── -->
+<div id="hero" style="padding:140px 40px 80px; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+  <div class="reveal">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Now in public beta
+    </div>
+    <h1>Clean contact data, every time.</h1>
+    <p class="subhead">One API to normalize, canonicalize, and validate emails, phones, and social handles — with fraud detection built in.</p>
+    <div class="hero-actions">
+      <a href="#demo-section" class="btn btn-accent">See it in action</a>
+      <a href="/sandbox" class="btn btn-outline">Open sandbox →</a>
+    </div>
+  </div>
+  <div class="reveal" style="animation-delay:0.15s">
+    <div class="hero-code">
+      <div class="hero-code-header">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#6b7280;margin-left:8px;">POST /v1/normalize</span>
+      </div>
+      <div class="hero-code-body">
+        <div class="c-comment">// Input — messy real-world data</div>
+        <div>{</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"email"</span>: <span class="c-val">"John.Doe+sales@gmal.com"</span>,</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"phone"</span>: <span class="c-val">"(614) 555-1212"</span>,</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"handles"</span>: { <span class="c-key">"twitter"</span>: <span class="c-val">"@John_Doe"</span> }</div>
+        <div>}</div>
+        <br>
+        <div class="c-comment">// Response — clean canonical form</div>
+        <div>{</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"email"</span>: {</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">"canonical"</span>: <span class="c-val">"johndoe@gmail.com"</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">"confidence"</span>: <span class="c-num">0.88</span></div>
+        <div>&nbsp;&nbsp;},</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"phone"</span>: { <span class="c-key">"normalized"</span>: <span class="c-val">"+16145551212"</span> },</div>
+        <div>&nbsp;&nbsp;<span class="c-key">"handles"</span>: { <span class="c-key">"twitter"</span>: { <span class="c-key">"canonical"</span>: <span class="c-val">"john_doe"</span> } }</div>
+        <div>}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── How it works ──────────────────────────────────────────────────────────── -->
+<section id="how-it-works" class="reveal">
+  <div class="label">How it works</div>
+  <h2>From noisy input to<br>canonical truth</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>You POST your contact data</h3>
+      <p>Send any combination of email, phone number, or social handle — in any format. Messy, inconsistent, real-world data is expected.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Our rules engine cleans it</h3>
+      <p>A layered rules engine applies structural fixes, fuzzy corrections, domain-specific logic, and RFC compliance checks — in the right order, every time.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>You receive a clean, scored result</h3>
+      <p>Every response includes a canonical value and a weighted confidence score. Fuzzy corrections are auditable. Fraud signals are explicit reason codes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Product ───────────────────────────────────────────────────────────────── -->
+<section id="product" class="reveal">
+  <div class="label">Product</div>
+  <h2>Two endpoints.<br>One clean contract.</h2>
+  <div class="product-grid">
+
+    <div class="product-card card-normalize">
+      <div class="endpoint-pill pill-normalize">POST /v1/normalize</div>
+      <h3>Contact Normalization</h3>
+      <p>Canonicalizes contact fields into their clean, deduplicated form. Designed for data pipelines, CRM hygiene, and ETL workflows where clean input is non-negotiable.</p>
+      <ul class="feature-list">
+        <li>Gmail dot & plus-alias removal</li>
+        <li>E.164 phone formatting</li>
+        <li>Fuzzy TLD & domain correction</li>
+        <li>Social handle canonicalization</li>
+        <li>Weighted confidence scoring</li>
+        <li>Auditable correction trail</li>
+      </ul>
+      <div class="response-preview">
+        {<br>
+        &nbsp;&nbsp;<span class="rp-key">"canonical"</span>: <span class="rp-val">"johndoe@gmail.com"</span>,<br>
+        &nbsp;&nbsp;<span class="rp-key">"confidence"</span>: <span class="rp-num">0.98</span>,<br>
+        &nbsp;&nbsp;<span class="rp-key">"is_alias"</span>: <span class="rp-bool-true">true</span><br>
+        }
+      </div>
+    </div>
+
+    <div class="product-card card-validate">
+      <div class="endpoint-pill pill-validate">POST /v1/validate</div>
+      <h3>Contact Validation</h3>
+      <p>Risk-scores contact data against structural rules and known fraud signals. Returns explicit reason codes for every flag — built for fraud, risk, and trust & safety teams.</p>
+      <ul class="feature-list">
+        <li>Disposable domain detection</li>
+        <li>RFC 5321 structural violations</li>
+        <li>Risk scoring (low / medium / high / critical)</li>
+        <li>Explicit reason codes per flag</li>
+        <li>Weighted confidence score</li>
+        <li>Role address detection <span style="color:var(--text-3);font-size:0.75rem">(coming soon)</span></li>
+      </ul>
+      <div class="response-preview">
+        {<br>
+        &nbsp;&nbsp;<span class="rp-key">"valid"</span>: <span class="rp-bool-false">false</span>,<br>
+        &nbsp;&nbsp;<span class="rp-key">"risk"</span>: <span style="color:#dc2626">"high"</span>,<br>
+        &nbsp;&nbsp;<span class="rp-key">"flags"</span>: [{ <span class="rp-key">"code"</span>: <span style="color:#dc2626">"DISPOSABLE_DOMAIN"</span> }]<br>
+        }
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Demo ──────────────────────────────────────────────────────────────────── -->
+<div id="demo-section">
+  <div class="inner">
+    <div class="label">Live demo</div>
+    <h2>See it work on real data.</h2>
+    <p class="subhead">Walk through three real-world scenarios — the exact transformations the API performs on every request.</p>
+
+    <div class="demo-nav">
+      <button class="demo-tab active" onclick="showDemo('normalize')">Email Normalization</button>
+      <button class="demo-tab" onclick="showDemo('fraud')">Fraud Detection</button>
+      <button class="demo-tab" onclick="showDemo('crm')">CRM Before & After</button>
+    </div>
+
+    <!-- Slide 1: Email normalization -->
+    <div class="demo-panel active" id="demo-normalize">
+      <div class="demo-card">
+        <div class="demo-card-title"><span style="background:#f87171"></span>Input — raw form submission</div>
+        <div class="field-row">
+          <div class="field-label">email</div>
+          <div class="field-value bad">John.Doe+sales@gmal.com</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">issues detected</div>
+          <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fcd34d;">⚠ domain typo: gmal.com → gmail.com</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fcd34d;">⚠ plus alias: +sales stripped</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fcd34d;">⚠ mixed case: lowercased</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-card-title"><span style="background:#4ade80"></span>Output — /v1/normalize</div>
+        <div class="field-row">
+          <div class="field-label">canonical</div>
+          <div class="field-value good">johndoe@gmail.com</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">domain</div>
+          <div class="field-value">gmail.com</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">is_alias</div>
+          <div class="field-value warn">true</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">confidence</div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-row">
+              <div class="confidence-bar-label">weighted score</div>
+              <div class="confidence-bar-val" style="color:#fcd34d">88%</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:88%;background:#fcd34d"></div></div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#475569;margin-top:4px;">0.98 base × 0.90 fuzzy correction = 0.88</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">corrections</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#64748b;margin-top:4px;">fuzzy_domain: gmal.com → gmail.com (×0.90)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Fraud detection -->
+    <div class="demo-panel" id="demo-fraud">
+      <div class="demo-card">
+        <div class="demo-card-title"><span style="background:#f87171"></span>Input — signup attempt</div>
+        <div class="field-row">
+          <div class="field-label">email</div>
+          <div class="field-value bad">freeuser123@mailinator.com</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">context</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:#64748b;margin-top:4px;">
+            New account registration<br>Free trial signup<br>IP: 104.21.xx.xx
+          </div>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-card-title"><span style="background:#f87171"></span>Output — /v1/validate</div>
+        <div class="field-row">
+          <div class="field-label">valid</div>
+          <div class="field-value bad" style="text-decoration:none">false</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">risk</div>
+          <div class="field-value bad" style="text-decoration:none">HIGH</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">confidence</div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-row">
+              <div class="confidence-bar-label">confidence this is fraudulent</div>
+              <div class="confidence-bar-val" style="color:#f87171">97%</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:97%;background:#f87171"></div></div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">flags</div>
+          <div style="margin-top:8px;width:100%">
+            <div class="flag-item">
+              <div class="flag-code">DISPOSABLE_DOMAIN</div>
+              <div class="flag-msg">Email domain is a known disposable/temporary mail service</div>
+              <div class="flag-risk">high</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:10px 12px;background:rgba(248,113,113,0.08);border-radius:6px;border:1px solid rgba(248,113,113,0.15);">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#f87171;font-weight:600;margin-bottom:4px;">Recommended action</div>
+          <div style="font-size:0.8rem;color:#94a3b8">Block account creation or require phone verification before proceeding.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: CRM before/after -->
+    <div class="demo-panel" id="demo-crm" style="grid-template-columns:1fr;">
+      <div class="demo-card" style="grid-column:1/-1">
+        <div class="demo-card-title"><span style="background:#f87171"></span>Before — raw CRM import (5 records)</div>
+        <table class="crm-table">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Issue</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>John Doe</td>
+              <td class="messy">John.Doe+sales@Gmail.com</td>
+              <td class="messy">(614) 555-1212</td>
+              <td><span class="crm-dup-badge">alias + mixed case</span></td>
+            </tr>
+            <tr>
+              <td>John Doe</td>
+              <td class="messy">johndoe@gmail.com</td>
+              <td class="messy">614-555-1212</td>
+              <td><span class="crm-dup-badge">duplicate record</span></td>
+            </tr>
+            <tr>
+              <td>Jane Smith</td>
+              <td class="messy">jane.smith@gmal.com</td>
+              <td class="messy">+1 (312) 867-5309</td>
+              <td><span class="crm-dup-badge">typo domain</span></td>
+            </tr>
+            <tr>
+              <td>Bob Johnson</td>
+              <td class="messy">bob@@hotmail.com</td>
+              <td class="messy">312.867.0001</td>
+              <td><span class="crm-dup-badge">double @@</span></td>
+            </tr>
+            <tr>
+              <td>Trial User</td>
+              <td class="messy">test@mailinator.com</td>
+              <td class="messy">555-0100</td>
+              <td><span class="crm-dup-badge">disposable email</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="demo-card" style="grid-column:1/-1;margin-top:0">
+        <div class="demo-card-title"><span style="background:#4ade80"></span>After — post normalization + validation (4 unique records)</div>
+        <table class="crm-table">
+          <thead>
+            <tr><th>Name</th><th>Canonical Email</th><th>Normalized Phone</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>John Doe</td>
+              <td class="clean">johndoe@gmail.com</td>
+              <td class="clean">+16145551212</td>
+              <td><span style="font-size:0.65rem;background:rgba(74,222,128,0.1);color:#4ade80;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">clean · 0.98</span></td>
+            </tr>
+            <tr style="opacity:0.35">
+              <td colspan="4" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#475569">↑ duplicate removed — merged with row 1</td>
+            </tr>
+            <tr>
+              <td>Jane Smith</td>
+              <td class="clean">janesmith@gmail.com</td>
+              <td class="clean">+13128675309</td>
+              <td><span style="font-size:0.65rem;background:rgba(252,211,77,0.1);color:#fcd34d;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">fuzzy · 0.88</span></td>
+            </tr>
+            <tr>
+              <td>Bob Johnson</td>
+              <td class="clean">bob@hotmail.com</td>
+              <td class="clean">+13128670001</td>
+              <td><span style="font-size:0.65rem;background:rgba(74,222,128,0.1);color:#4ade80;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">clean · 0.91</span></td>
+            </tr>
+            <tr>
+              <td style="color:#f87171">Trial User</td>
+              <td class="messy">test@mailinator.com</td>
+              <td style="color:#64748b">—</td>
+              <td><span style="font-size:0.65rem;background:rgba(248,113,113,0.1);color:#f87171;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">⚠ disposable · blocked</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:20px;display:flex;gap:16px;flex-wrap:wrap;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#64748b;">5 records in → <span style="color:#4ade80">4 unique out</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#64748b;">1 duplicate removed</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#64748b;">1 fraud signal blocked</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#64748b;">1 typo domain corrected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Pricing ───────────────────────────────────────────────────────────────── -->
+<section id="pricing" class="reveal">
+  <div class="label">Pricing</div>
+  <h2>Start free.<br>Scale as you grow.</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <h3>Free</h3>
+      <div class="price">$0</div>
+      <div class="price-unit">forever</div>
+      <div class="price-desc">5,000 calls / month</div>
+      <ul>
+        <li>Full normalization API</li>
+        <li>Full validation API</li>
+        <li>Sandbox access</li>
+        <li>Community support</li>
+      </ul>
+    </div>
+    <div class="pricing-card featured">
+      <h3>Growth</h3>
+      <div class="price">$99</div>
+      <div class="price-unit">/ month</div>
+      <div class="price-desc">500,000 calls / month</div>
+      <ul>
+        <li>Everything in Free</li>
+        <li>Overage at $0.002 / call</li>
+        <li>Priority support</li>
+        <li>Usage dashboard</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <h3>Scale</h3>
+      <div class="price">$499</div>
+      <div class="price-unit">/ month</div>
+      <div class="price-desc">5,000,000 calls / month</div>
+      <ul>
+        <li>Everything in Growth</li>
+        <li>SLA guarantee</li>
+        <li>Dedicated support</li>
+        <li>Custom rules on request</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────────── -->
+<div id="cta" class="reveal">
+  <div class="label" style="margin:0 auto 20px;display:table">Get started</div>
+  <h2>Your data is messy.<br>Let's fix that.</h2>
+  <p class="subhead">Free tier. No credit card. One endpoint. Clean data in under a minute.</p>
+  <div class="btn-group">
+    <a href="/sandbox" class="btn btn-accent" style="font-size:1rem;padding:12px 28px;">Open the sandbox →</a>
+    <a href="mailto:hello@normaliz.io" class="btn btn-outline" style="font-size:1rem;padding:12px 28px;">Talk to us</a>
+  </div>
+</div>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">normaliz<span>.io</span></div>
+  <p>© 2025 Normaliz.io. Built for developers who care about data quality.</p>
+</footer>
+
+<script>
+  // ── Demo tab switcher ────────────────────────────────────────────────────────
+  function showDemo(id) {
+    document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('demo-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── Scroll reveal ────────────────────────────────────────────────────────────
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── Animate confidence bars on demo tab change ───────────────────────────────
+  document.querySelectorAll('.bar-fill').forEach(bar => {
+    const target = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = target; }, 300);
+  });
+</script>
+</body>
+</html>
